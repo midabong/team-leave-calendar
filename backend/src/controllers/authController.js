@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const asyncHandler = require('../utils/asyncHandler');
-const supabase = require('../models/supabase');
+const redshift = require('../models/redshift');
 
 const toCamelUser = (user) => {
   if (!user) return null;
@@ -40,7 +40,7 @@ const register = asyncHandler(async (req, res) => {
   const { email, password, firstName, team } = req.body;
 
   // Check if user already exists
-  const existingUser = await supabase.getUserByEmail(email);
+  const existingUser = await redshift.getUserByEmail(email);
   if (existingUser) {
     return res.status(400).json({
       success: false,
@@ -63,7 +63,7 @@ const register = asyncHandler(async (req, res) => {
 
   try {
     // Save user to database
-    const newUser = await supabase.createUser(userData);
+    const newUser = await redshift.createUser(userData);
 
     // Remove password from response and normalize field names
     const { password: _, ...userResponseRaw } = newUser;
@@ -96,7 +96,7 @@ const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
   // Find user by email
-  const user = await supabase.getUserByEmail(email);
+  const user = await redshift.getUserByEmail(email);
   if (!user) {
     return res.status(401).json({
       success: false,
@@ -134,7 +134,7 @@ const login = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/profile
 // @access  Private
 const getProfile = asyncHandler(async (req, res) => {
-  const user = await supabase.getUserByEmail(req.user.email);
+  const user = await redshift.getUserByEmail(req.user.email);
 
   if (!user) {
     return res.status(404).json({
@@ -182,7 +182,7 @@ const updateProfile = asyncHandler(async (req, res) => {
   }
 
   try {
-    const updatedUser = await supabase.updateUser(req.user.email, updateData);
+    const updatedUser = await redshift.updateUser(req.user.email, updateData);
 
     // Remove password from response
     const { password: _, ...userResponseRaw } = updatedUser;

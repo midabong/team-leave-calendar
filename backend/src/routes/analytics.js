@@ -1,7 +1,7 @@
 const express = require('express');
 const { getFunMatrix } = require('../controllers/analyticsController');
 const { auth } = require('../middleware/auth');
-const SupabaseService = require('../models/supabase');
+const RedshiftService = require('../models/redshift');
 
 const router = express.Router();
 
@@ -11,8 +11,8 @@ router.use(auth);
 // Test endpoint to check data
 router.get('/test', async (req, res) => {
   try {
-    const users = await SupabaseService.getAllUsers();
-    const leaves = await SupabaseService.getLeavesByYear(new Date().getFullYear());
+    const users = await RedshiftService.getAllUsers();
+    const leaves = await RedshiftService.getLeavesByYear(new Date().getFullYear());
     
     res.json({
       success: true,

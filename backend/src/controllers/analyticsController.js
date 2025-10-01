@@ -1,5 +1,5 @@
 const asyncHandler = require('../utils/asyncHandler');
-const SupabaseService = require('../models/supabase');
+const RedshiftService = require('../models/redshift');
 
 // @desc    Get fun analytics and statistics
 // @route   GET /api/analytics/fun-matrix
@@ -10,11 +10,11 @@ const getFunMatrix = asyncHandler(async (req, res) => {
     console.log(`[Analytics] Fetching data for year: ${currentYear}`);
     
     // Get all users
-    const users = await SupabaseService.getAllUsers();
+    const users = await RedshiftService.getAllUsers();
     console.log(`[Analytics] Found ${users.length} users`);
     
     // Get all leaves for current year
-    const leaves = await SupabaseService.getLeavesByYear(currentYear);
+    const leaves = await RedshiftService.getLeavesByYear(currentYear);
     console.log(`[Analytics] Found ${leaves.length} leaves for ${currentYear}`);
 
     // Calculate statistics
@@ -92,7 +92,7 @@ const calculateFunStats = (users, leaves, year) => {
   // Process leaves
   leaves.forEach(leave => {
     const userEmail = leave.user_id;
-    const team = leave.users?.team;
+    const team = leave.team;
     const duration = parseFloat(leave.duration) || 0;
     const month = new Date(leave.start_date).getMonth() + 1;
 

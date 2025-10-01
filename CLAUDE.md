@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the Team Leave Calendar system for Swinburne University - a web-based leave management system designed for 10-30 staff members. The project is currently in the requirements phase with no code implementation yet.
+This is the Team Leave Calendar system for Swinburne University - a web-based leave management system designed for 10-30 staff members. The system is fully implemented with AWS Redshift as the database backend.
 
 ## Architecture Overview
 
@@ -12,15 +12,15 @@ The system follows a modern full-stack architecture:
 
 - **Frontend**: React.js with Swinburne University branding
 - **Backend**: Node.js + Express REST API
-- **Database**: AWS DynamoDB with optimized read-heavy queries
+- **Database**: AWS Redshift with Redshift Data API for asynchronous SQL execution
 - **Authentication**: JWT-based with @swin.edu.au email domain restriction
 - **Hosting**: AWS cloud infrastructure
 
 ## Key Technical Requirements
 
-### Database Schema
-- **Users Table**: email (PK), password (hashed), firstName, role, timestamps
-- **Leaves Table**: userId (PK), leaveId (SK), dates, leaveType, duration, reason, timestamps
+### Database Schema (Redshift)
+- **Users Table**: email (PK), password (hashed), first_name, team, role, timestamps
+- **Leaves Table**: leave_id (PK), user_id (FK), leave_type, start_date, end_date, duration, reason, status, timestamps
 
 ### API Endpoints Structure
 - Authentication: `/api/auth/register`, `/api/auth/login`
@@ -84,9 +84,10 @@ The system follows a modern full-stack architecture:
 
 Required environment variables:
 - AWS credentials and region (ap-southeast-2)
-- DynamoDB table names (TeamLeaveUsers, TeamLeaveRecords)
+- Redshift cluster identifier, database name, and DB user
 - JWT secret and expiry settings
 - Frontend/backend URL configuration
+- Email domain restriction (swin.edu.au)
 
 ## Browser Support
 

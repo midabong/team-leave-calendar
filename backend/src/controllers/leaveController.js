@@ -1,6 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const asyncHandler = require('../utils/asyncHandler');
-const supabase = require('../models/supabase');
+const redshift = require('../models/redshift');
 
 // Helper function to calculate leave duration
 const calculateDuration = (startDate, endDate) => {
@@ -22,10 +22,10 @@ const getAllLeaves = asyncHandler(async (req, res) => {
 
     if (startDate && endDate) {
       // Get leaves within date range
-      leaves = await supabase.getLeavesByDateRange(startDate, endDate);
+      leaves = await redshift.getLeavesByDateRange(startDate, endDate);
     } else {
       // Get all leaves
-      leaves = await supabase.getAllLeaves();
+      leaves = await redshift.getAllLeaves();
     }
 
     // Filter by leave type if specified
@@ -39,12 +39,12 @@ const getAllLeaves = asyncHandler(async (req, res) => {
       leaveType: leave.leave_type,
       startDate: leave.start_date,
       endDate: leave.end_date,
-      duration: leave.duration,
+      duration: parseFloat(leave.duration),
       reason: leave.reason,
       status: leave.status,
       createdAt: leave.created_at,
       updatedAt: leave.updated_at,
-      userName: leave.users?.first_name || 'Unknown User'
+      userName: leave.first_name || 'Unknown User'
     }));
 
     res.json({
@@ -78,7 +78,7 @@ const getUserLeaves = asyncHandler(async (req, res) => {
   }
 
   try {
-    const leaves = await supabase.getLeavesByUser(userId);
+    const leaves = await redshift.getLeavesByUser(userId);
 
     res.json({
       success: true,
@@ -89,7 +89,7 @@ const getUserLeaves = asyncHandler(async (req, res) => {
           leaveType: leave.leave_type,
           startDate: leave.start_date,
           endDate: leave.end_date,
-          duration: leave.duration,
+          duration: parseFloat(leave.duration),
           reason: leave.reason,
           status: leave.status,
           createdAt: leave.created_at,
@@ -117,7 +117,7 @@ const createLeave = asyncHandler(async (req, res) => {
   const duration = calculateDuration(startDate, endDate);
 
   // Check for date conflicts
-  const hasConflict = await supabase.checkDateConflict(req.user.userId, startDate, endDate);
+  const hasConflict = await redshift.checkDateConflict(req.user.userId, startDate, endDate);
   if (hasConflict) {
     return res.status(409).json({
       success: false,
@@ -140,7 +140,7 @@ const createLeave = asyncHandler(async (req, res) => {
   };
 
   try {
-    const newLeave = await supabase.createLeave(leaveData);
+    const newLeave = await redshift.createLeave(leaveData);
 
     res.status(201).json({
       success: true,
@@ -152,7 +152,7 @@ const createLeave = asyncHandler(async (req, res) => {
           leaveType: newLeave.leave_type,
           startDate: newLeave.start_date,
           endDate: newLeave.end_date,
-          duration: newLeave.duration,
+          duration: parseFloat(newLeave.duration),
           reason: newLeave.reason,
           status: newLeave.status,
           createdAt: newLeave.created_at,
@@ -177,7 +177,7 @@ const updateLeave = asyncHandler(async (req, res) => {
   const { leaveType, startDate, endDate, reason } = req.body;
 
   // Get existing leave record
-  const existingLeave = await supabase.getLeaveById(req.user.userId, leaveId);
+  const existingLeave = await redshift.getLeaveById(req.user.userId, leaveId);
   if (!existingLeave) {
     return res.status(404).json({
       success: false,
@@ -207,7 +207,7 @@ const updateLeave = asyncHandler(async (req, res) => {
     updateData.duration = calculateDuration(newStartDate, newEndDate);
 
     // Check for date conflicts (excluding current leave)
-    const hasConflict = await supabase.checkDateConflict(
+    const hasConflict = await redshift.checkDateConflict(
       req.user.userId,
       newStartDate,
       newEndDate,
@@ -222,7 +222,7 @@ const updateLeave = asyncHandler(async (req, res) => {
   }
 
   try {
-    const updatedLeave = await supabase.updateLeave(req.user.userId, leaveId, updateData);
+    const updatedLeave = await redshift.updateLeave(req.user.userId, leaveId, updateData);
 
     res.json({
       success: true,
@@ -234,7 +234,7 @@ const updateLeave = asyncHandler(async (req, res) => {
           leaveType: updatedLeave.leave_type,
           startDate: updatedLeave.start_date,
           endDate: updatedLeave.end_date,
-          duration: updatedLeave.duration,
+          duration: parseFloat(updatedLeave.duration),
           reason: updatedLeave.reason,
           status: updatedLeave.status,
           createdAt: updatedLeave.created_at,
@@ -258,7 +258,7 @@ const deleteLeave = asyncHandler(async (req, res) => {
   const { leaveId } = req.params;
 
   // Get existing leave record
-  const existingLeave = await supabase.getLeaveById(req.user.userId, leaveId);
+  const existingLeave = await redshift.getLeaveById(req.user.userId, leaveId);
   if (!existingLeave) {
     return res.status(404).json({
       success: false,
@@ -275,7 +275,7 @@ const deleteLeave = asyncHandler(async (req, res) => {
   }
 
   try {
-    await supabase.deleteLeave(req.user.userId, leaveId);
+    await redshift.deleteLeave(req.user.userId, leaveId);
 
     res.json({
       success: true,
@@ -300,7 +300,7 @@ const getLeaveStats = asyncHandler(async (req, res) => {
 
   try {
     // Get user's leaves for current year
-    const userLeaves = await supabase.getLeavesByUser(req.user.userId);
+    const userLeaves = await redshift.getLeavesByUser(req.user.userId);
     const currentYearLeaves = userLeaves.filter(leave => {
       const leaveYear = new Date(leave.start_date).getFullYear();
       return leaveYear === currentYear;
@@ -309,11 +309,11 @@ const getLeaveStats = asyncHandler(async (req, res) => {
     // Calculate statistics
     const annualLeaveUsed = currentYearLeaves
       .filter(leave => leave.leave_type === 'Annual Leave')
-      .reduce((total, leave) => total + leave.duration, 0);
+      .reduce((total, leave) => total + parseFloat(leave.duration), 0);
 
     const sickLeaveUsed = currentYearLeaves
       .filter(leave => leave.leave_type === 'Sick Leave')
-      .reduce((total, leave) => total + leave.duration, 0);
+      .reduce((total, leave) => total + parseFloat(leave.duration), 0);
 
     const totalLeaveUsed = annualLeaveUsed + sickLeaveUsed;
 
@@ -334,7 +334,7 @@ const getLeaveStats = asyncHandler(async (req, res) => {
             startDate: leave.start_date,
             endDate: leave.end_date,
             createdAt: leave.created_at,
-            duration: leave.duration,
+            duration: parseFloat(leave.duration),
             reason: leave.reason,
             status: leave.status
           }))

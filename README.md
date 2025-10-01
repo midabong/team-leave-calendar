@@ -1,6 +1,6 @@
 # Team Leave Calendar - Swinburne University
 
-A comprehensive web-based leave management system designed for Swinburne University staff members (10-30 users) to submit, view, and manage leave requests with AWS DynamoDB integration.
+A comprehensive web-based leave management system designed for Swinburne University staff members (10-30 users) to submit, view, and manage leave requests with AWS Redshift integration.
 
 ## 🚀 Features
 
@@ -16,7 +16,7 @@ A comprehensive web-based leave management system designed for Swinburne Univers
 
 - **Frontend**: React.js 18 with modern hooks and context
 - **Backend**: Node.js with Express.js REST API
-- **Database**: AWS DynamoDB for scalable data storage
+- **Database**: AWS Redshift with Redshift Data API
 - **Authentication**: JWT-based secure authentication
 - **Styling**: CSS3 with CSS Variables and responsive design
 - **Cloud**: AWS hosting infrastructure
@@ -42,7 +42,7 @@ Team Leave DNAI/
 │   ├── src/
 │   │   ├── controllers/     # Request handlers
 │   │   ├── middleware/      # Authentication & error handling
-│   │   ├── models/          # DynamoDB service
+│   │   ├── models/          # Redshift Data API service
 │   │   ├── routes/          # API route definitions
 │   │   └── utils/           # Utilities and validation
 │   ├── server.js            # Server entry point
@@ -57,7 +57,8 @@ Team Leave DNAI/
 
 - Node.js 16+
 - npm or yarn
-- AWS Account with DynamoDB access
+- AWS Account with Redshift cluster access
+- AWS IAM credentials with Redshift Data API permissions
 - Git
 
 ### 1. Clone the Repository
@@ -86,14 +87,15 @@ Configure your `.env` file:
 NODE_ENV=development
 PORT=3001
 
-# AWS Configuration
+# AWS Redshift Configuration
 AWS_REGION=ap-southeast-2
 AWS_ACCESS_KEY_ID=your_access_key_here
 AWS_SECRET_ACCESS_KEY=your_secret_key_here
 
-# DynamoDB Tables
-DYNAMODB_USERS_TABLE=TeamLeaveUsers
-DYNAMODB_LEAVES_TABLE=TeamLeaveRecords
+# Redshift Cluster Details
+REDSHIFT_CLUSTER_IDENTIFIER=your-redshift-cluster-name
+REDSHIFT_DATABASE=your_database_name
+REDSHIFT_DB_USER=your_redshift_user
 
 # JWT Configuration
 JWT_SECRET=your_very_long_and_secure_jwt_secret_here
@@ -106,20 +108,35 @@ FRONTEND_URL=http://localhost:3000
 ALLOWED_EMAIL_DOMAIN=swin.edu.au
 ```
 
-### 3. AWS DynamoDB Setup
+### 3. AWS Redshift Setup
 
-Create the required DynamoDB tables:
+Create and configure your Redshift cluster:
 
-#### Users Table
-- **Table Name**: `TeamLeaveUsers`
-- **Primary Key**: `email` (String)
-- **Settings**: On-demand billing
+#### Redshift Cluster
+1. **Create Cluster**: Log into AWS Console → Amazon Redshift → Create cluster
+2. **Cluster Configuration**:
+   - Cluster identifier: Your choice (e.g., `team-leave-cluster`)
+   - Node type: dc2.large or ra3.xlplus (depending on your needs)
+   - Number of nodes: 1 (for development) or 2+ (for production)
+3. **Database Configuration**:
+   - Database name: Your choice (e.g., `teamleavedb`)
+   - Database port: 5439 (default)
+4. **IAM Authentication**: Enable IAM database authentication for Redshift Data API
 
-#### Leaves Table
-- **Table Name**: `TeamLeaveRecords`
-- **Primary Key**: `userId` (String)
-- **Sort Key**: `leaveId` (String)
-- **Settings**: On-demand billing
+#### Database Schema
+Run the SQL schema file to create tables:
+```bash
+# Connect to your Redshift cluster and execute:
+psql -h your-cluster-endpoint -U your-user -d your-database -f redshift_schema.sql
+# Or use the Redshift Query Editor in AWS Console
+```
+
+#### IAM Permissions
+Your AWS IAM user/role needs these permissions:
+- `redshift-data:ExecuteStatement`
+- `redshift-data:DescribeStatement`
+- `redshift-data:GetStatementResult`
+- `redshift:GetClusterCredentials` (if using IAM authentication)
 
 ### 4. Frontend Setup
 

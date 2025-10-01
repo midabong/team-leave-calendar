@@ -14,6 +14,7 @@ const SickLeaveGame = () => {
   
   const [gameState, setGameState] = useState('spinning'); // spinning, result, submitting
   const [selectedExcuse, setSelectedExcuse] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false); // Prevent duplicate submissions
   const [formData, setFormData] = useState({
     startDate: format(new Date(), 'yyyy-MM-dd'),
     endDate: format(new Date(), 'yyyy-MM-dd'),
@@ -70,6 +71,13 @@ const SickLeaveGame = () => {
   };
 
   const handleSubmit = async () => {
+    // Prevent duplicate submissions
+    if (isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
       const submitData = {
         leaveType: 'Sick Leave',
@@ -100,6 +108,7 @@ const SickLeaveGame = () => {
 
     } catch (error) {
       console.error('Error submitting sick leave:', error);
+      setIsSubmitting(false); // Re-enable on error
       const errorMessage = error.response?.data?.error || 'Failed to submit sick leave';
       showError(errorMessage);
       setGameState('result'); // Go back to result state
@@ -144,7 +153,7 @@ const SickLeaveGame = () => {
             <SpinWheel options={excuses} onResult={handleSpinResult} />
             
             <div className="spin-encouragement">
-              <p>🎪 Test your luck and spin the wheel! 🎪</p>
+              <p>🎪 Hard to find Excuses? </p>
             </div>
           </div>
         </div>
@@ -247,14 +256,16 @@ const SickLeaveGame = () => {
                   type="button"
                   className="game-button back-button"
                   onClick={() => setGameState('result')}
+                  disabled={isSubmitting}
                 >
                   ← BACK
                 </button>
                 <button 
                   type="submit"
                   className="game-button submit-button"
+                  disabled={isSubmitting}
                 >
-                  🚀 SUBMIT SICK LEAVE
+                  {isSubmitting ? '⏳ SUBMITTING...' : '🚀 SUBMIT SICK LEAVE'}
                 </button>
               </div>
             </form>

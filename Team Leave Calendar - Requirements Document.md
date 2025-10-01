@@ -3,7 +3,7 @@
 ## 1. Executive Summary
 
 ### 1.1 Project Overview
-A web-based team leave management system designed for Swinburne University staff members (10-30 users) to submit, view, and manage leave requests with AWS DynamoDB integration.
+A web-based team leave management system designed for Swinburne University staff members (10-30 users) to submit, view, and manage leave requests with AWS Redshift integration.
 
 ### 1.2 Key Features
 - Self-service user registration and authentication
@@ -137,7 +137,7 @@ A web-based team leave management system designed for Swinburne University staff
 | **Frontend** | React.js | UI framework |
 | **Styling** | CSS/SCSS | Swinburne-aligned styling |
 | **Backend** | Node.js + Express | API server |
-| **Database** | AWS DynamoDB | Data persistence |
+| **Database** | AWS Redshift | Data warehouse & persistence |
 | **Authentication** | JWT | Secure authentication |
 | **Hosting** | AWS | Cloud infrastructure |
 
@@ -350,24 +350,26 @@ Features:
 Include proper PropTypes and component documentation.
 ```
 
-### 9.3 DynamoDB Integration Prompt
+### 9.3 Redshift Integration Prompt
 ```
-Implement DynamoDB operations for Leave Management:
+Implement AWS Redshift Data API operations for Leave Management:
 
 Tables:
-1. Users: email (PK), password, firstName, role
-2. Leaves: userId (PK), leaveId (SK), dates, type, duration
+1. Users: email (PK), password, first_name, team, role
+2. Leaves: leave_id (PK), user_id (FK), dates, type, duration
 
 Required Operations:
+- Asynchronous query execution with Redshift Data API
 - Check date conflicts before insertion
 - Query leaves by user/date range
 - Calculate yearly statistics
-- Batch operations for calendar view
+- Efficient JOIN operations for analytics
 
 Optimize for:
-- Read-heavy workload
+- Analytical queries
 - Quick conflict detection
 - Efficient yearly aggregations
+- Team-based statistics
 ```
 
 ### 9.4 API Development Prompt
@@ -483,11 +485,13 @@ PORT=3001
 AWS_REGION=ap-southeast-2
 AWS_ACCESS_KEY_ID=your_access_key
 AWS_SECRET_ACCESS_KEY=your_secret_key
-DYNAMODB_USERS_TABLE=TeamLeaveUsers
-DYNAMODB_LEAVES_TABLE=TeamLeaveRecords
+REDSHIFT_CLUSTER_IDENTIFIER=your-cluster-name
+REDSHIFT_DATABASE=your_database_name
+REDSHIFT_DB_USER=your_redshift_user
 JWT_SECRET=your_jwt_secret_key
 JWT_EXPIRY=7d
 FRONTEND_URL=http://localhost:3000
+ALLOWED_EMAIL_DOMAIN=swin.edu.au
 ```
 
 ### Appendix E: Deployment Checklist
