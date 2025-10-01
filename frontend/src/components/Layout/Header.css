@@ -1,0 +1,78 @@
+/* Header component styles are already defined in App.css */
+/* This file is for component-specific overrides if needed */
+
+.user-team {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 0.9em;
+  margin-left: 0.25rem;
+  display: inline-block;
+}
+
+.header .nav-menu {
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .header .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--swinburne-red);
+    box-shadow: var(--shadow-lg);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .header .nav-menu.open {
+    display: flex;
+  }
+
+  .header .nav-link {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .header .nav-link:last-child {
+    border-bottom: none;
+  }
+
+  .header .user-menu {
+    width: 100%;
+    padding: var(--spacing-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+.nav-link {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.nav-text {
+  line-height: 1;
+}
+
+.nav-link-special {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  font-weight: 700;
+  animation: navLinkPulse 2s ease-in-out infinite;
+}
+
+.nav-link-special:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+@keyframes navLinkPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(102, 126, 234, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.6); }
+}

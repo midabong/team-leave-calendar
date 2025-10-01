@@ -1,0 +1,170 @@
+.liquid-ether-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.liquid-ether-container.visible {
+  opacity: 1;
+}
+
+/* Main flowing animation */
+@keyframes liquidEtherFlow {
+  0%, 100% {
+    background-position: 0% 50%, 0% 0%;
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  25% {
+    background-position: 100% 50%, 25% 25%;
+    filter: hue-rotate(10deg) brightness(1.1);
+  }
+  50% {
+    background-position: 100% 100%, 50% 50%;
+    filter: hue-rotate(20deg) brightness(0.9);
+  }
+  75% {
+    background-position: 0% 100%, 75% 75%;
+    filter: hue-rotate(10deg) brightness(1.1);
+  }
+}
+
+/* Floating orbs */
+.liquid-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color), transparent);
+  opacity: 0.3;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.liquid-orb.orb-1 {
+  width: 200px;
+  height: 200px;
+  top: 10%;
+  left: 15%;
+  animation: float1 12s ease-in-out infinite;
+}
+
+.liquid-orb.orb-2 {
+  width: 150px;
+  height: 150px;
+  top: 60%;
+  right: 20%;
+  animation: float2 15s ease-in-out infinite reverse;
+}
+
+.liquid-orb.orb-3 {
+  width: 180px;
+  height: 180px;
+  bottom: 20%;
+  left: 50%;
+  animation: float3 18s ease-in-out infinite;
+}
+
+@keyframes float1 {
+  0%, 100% { 
+    transform: translate(0, 0) scale(1); 
+    opacity: 0.2;
+  }
+  33% { 
+    transform: translate(30px, -20px) scale(1.1); 
+    opacity: 0.4;
+  }
+  66% { 
+    transform: translate(-20px, 30px) scale(0.9); 
+    opacity: 0.3;
+  }
+}
+
+@keyframes float2 {
+  0%, 100% { 
+    transform: translate(0, 0) scale(1); 
+    opacity: 0.25;
+  }
+  50% { 
+    transform: translate(-40px, -30px) scale(1.2); 
+    opacity: 0.4;
+  }
+}
+
+@keyframes float3 {
+  0%, 100% { 
+    transform: translate(0, 0) scale(1); 
+    opacity: 0.3;
+  }
+  25% { 
+    transform: translate(20px, -40px) scale(0.8); 
+    opacity: 0.2;
+  }
+  75% { 
+    transform: translate(-30px, 20px) scale(1.1); 
+    opacity: 0.35;
+  }
+}
+
+/* Interactive ripple effect */
+.liquid-ripple {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ripple-color), transparent);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.liquid-ether-container:hover .liquid-ripple {
+  opacity: 0.4;
+  width: 200px;
+  height: 200px;
+  filter: blur(20px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .liquid-ether-container {
+    border-radius: 8px;
+  }
+  
+  .liquid-orb.orb-1 {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .liquid-orb.orb-2 {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .liquid-orb.orb-3 {
+    width: 110px;
+    height: 110px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .liquid-ether-container {
+    background: linear-gradient(45deg, #000080, #800080, #4B0082) !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-ether-container {
+    animation: none !important;
+  }
+  
+  .liquid-orb {
+    animation: none !important;
+  }
+  
+  .liquid-ripple {
+    transition: none !important;
+  }
+}
