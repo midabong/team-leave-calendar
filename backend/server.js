@@ -58,8 +58,23 @@ app.use('/api/leaves', leaveRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
-// 404 handler
-app.use('*', (req, res) => {
+// Serve frontend static files in production (for all-in-one deployment)
+if (process.env.NODE_ENV === 'production') {
+  const path = require('path');
+  
+  // Serve static files from React build
+  app.use(express.static(path.join(__dirname, '../frontend/build')));
+
+  // Serve React app for all non-API routes
+  app.get('*', (req, res) => {
+    if (!req.path.startsWith('/api') && !req.path.startsWith('/health')) {
+      res.sendFile(path.join(__dirname, '../frontend/build', 'index.html'));
+    }
+  });
+}
+
+// 404 handler (only for API routes when frontend is not in production)
+app.use('/api/*', (req, res) => {
   res.status(404).json({
     error: 'Not Found',
     message: `Route ${req.originalUrl} not found`,

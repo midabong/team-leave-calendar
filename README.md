@@ -270,30 +270,46 @@ npm test
 
 ## 🚀 Deployment
 
-### Production Environment Variables
+### Deploy to AWS Elastic Beanstalk
 
-Update your production `.env`:
+Deploy both frontend and backend together on **one service** with **one URL** - just like Azure Web App!
 
-```env
-NODE_ENV=production
-PORT=3001
-JWT_SECRET=production_secure_secret_here
-FRONTEND_URL=https://your-domain.com
-AWS_REGION=ap-southeast-2
-# ... other production settings
-```
+🚀 **Start Here**: [START_HERE.md](./START_HERE.md) ⭐
 
-### Build for Production
+📘 **Detailed Step-by-Step Guide**: [DEPLOY_TO_AWS.md](./DEPLOY_TO_AWS.md)
+
+📋 **Quick Reference**: [DEPLOYMENT_QUICK_REFERENCE.md](./DEPLOYMENT_QUICK_REFERENCE.md)
+
+**What you'll get:**
+- ✅ Frontend + Backend on one URL
+- ✅ 100% UI-based deployment (AWS Console only)
+- ✅ Auto-scaling and load balancing
+- ✅ Free tier eligible (first 12 months)
+
+**Quick Overview:**
+1. Create ZIP of `backend` + `frontend` folders (5 min)
+2. Upload to AWS Elastic Beanstalk via web console (10 min)
+3. Add environment variables via UI (5 min)
+4. Test your application (5 min)
+
+⏱️ **Total Time**: 25-30 minutes  
+💰 **Cost**: $0-15/month (free tier) + Redshift (~$180/month or $30-50 Serverless)
+
+### Manual Deployment (Alternative)
+
+If deploying to your own server:
 
 ```bash
 # Build frontend
 cd frontend
 npm run build
 
-# Start production server
+# Start production backend
 cd ../backend
-npm start
+NODE_ENV=production PORT=8080 npm start
 ```
+
+See [ENVIRONMENT_VARIABLES.md](./ENVIRONMENT_VARIABLES.md) for required environment variables.
 
 ## 📝 Development Commands
 
